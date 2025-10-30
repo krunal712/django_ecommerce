@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  /* ---- Scoped enhancements (move to your main CSS later) ---- */
+  .page-hero { background: #f8f9fa; }
+  .toolbar .form-select, .toolbar .form-control { min-width: 180px; }
+  .product-card {
+    border: 1px solid #eee; border-radius: 12px; overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    background: #fff; height: 100%; display: flex; flex-direction: column;
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.06);
+    border-color: #e6e6e6;
+  }
+  .product-media { aspect-ratio: 1/1; background: #fafafa; position: relative; }
+  .product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product-badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    background: #212529; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+  }
+  .product-badge.out { background: #c92a2a; }
+  .product-body { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .product-title { font-size: 1rem; line-height: 1.35; margin: 0; font-weight: 600; color: #111; }
+  .product-title a { color: inherit; text-decoration: none; }
+  .product-title a:hover { text-decoration: underline; }
+  .price { font-weight: 700; }
+  .muted { color: #6c757d; }
+  .categories a.active { font-weight: 700; color: #111; }
+  .categories a { color: #343a40; text-decoration: none; }
+  .categories a:hover { text-decoration: underline; }
+  .skeleton { background: linear-gradient(90deg,#f2f2f2 25%,#e9ecef 37%,#f2f2f2 63%); background-size: 400% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { 0%{background-position: 100% 0} 100%{background-position: -100% 0} }
+  .pagination .page-link { border-radius: 10px; }
+</style>
+
+<!-- Breadcrumb / Page Hero -->
+<section class="page-hero py-3">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Shop</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="site-section">
+  <div class="container">
+    <div class="row mb-4 align-items-center toolbar">
+      <div class="col-12 col-md-4">
+        <h1 class="h4 mb-2 mb-md-0">Shop</h1>
+        <div class="muted small">
+          {% if page_obj %}Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+          {% else %}{{ object_list|length }} items{% endif %}
+        </div>
+      </div>
+
+      <div class="col-12 col-md-8 d-flex gap-2 justify-content-md-end">
+        <!-- Search (client-side filter on titles) -->
+        <input id="searchBox" type="search" class="form-control" placeholder="Search products…"
+               value="{{ request.GET.q|default:'' }}" aria-label="Search products">
+
+        <!-- Sort (query-param aware) -->
+        <select id="sortSelect" class="form-select" aria-label="Sort products">
+          <option value="">Sort by</option>
+          <option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>Title (A–Z)</option>
+          <option value="-title" {% if request.GET.sort == '-title' %}selected{% endif %}>Title (Z–A)</option>
+          <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Price (Low→High)</option>
+          <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Price (High→Low)</option>
+          <option value="-created" {% if request.GET.sort == '-created' %}selected{% endif %}>Newest</option>
+        </select>
+
+        <!-- Per-page (if you add pagination) -->
+        <select id="perPage" class="form-select" aria-label="Items per page">
+          {% with request.GET.per|default:'12' as per %}
+          <option value="12" {% if per == '12' %}selected{% endif %}>12 / page</option>
+          <option value="24" {% if per == '24' %}selected{% endif %}>24 / page</option>
+          <option value="48" {% if per == '48' %}selected{% endif %}>48 / page</option>
+          {% endwith %}
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Products -->
+      <div class="col-md-9 mb-4">
+        <div id="grid" class="row g-3 g-md-4 mb-4">
+          {% for product in object_list %}
+          <div class="col-6 col-lg-4" data-aos="fade-up" data-title="{{ product.title|lower }}">
+            <article class="product-card">
+              <div class="product-media">
+                {% if not product.in_stock %}
+                  <span class="product-badge out">Out of stock</span>
+                {% endif %}
+                <a href="{{ product.get_absolute_url }}">
+                  <img loading="lazy" src="{{ product.image.url }}" alt="{{ product.title }}">
+                </a>
+              </div>
+              <div class="product-body">
+                <h3 class="product-title">
+                  <a href="{{ product.get_absolute_url }}">{{ product.title }}</a>
+                </h3>
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="price">$ {{ product.get_price }}</div>
+                  <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-dark">View</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <div class="alert alert-light border">No products found.</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination (only renders if ListView provides page_obj) -->
+        {% if is_paginated %}
+          <nav aria-label="Product pagination">
+            <ul class="pagination justify-content-center">
+              {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}{% if request.GET.per %}per={{ request.GET.per }}&{% endif %}page={{ page_obj.previous_page_number }}">« Prev</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">« Prev</span></li>
+              {% endif %}
+
+              {% for i in page_obj.paginator.page_range %}
+                {% if i == page_obj.number %}
+                  <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% elif i > page_obj.number|add:-3 and i < page_obj.number|add:3 %}
+                  <li class="page-item"><a class="page-link" href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}{% if request.GET.per %}per={{ request.GET.per }}&{% endif %}page={{ i }}">{{ i }}</a></li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}{% if request.GET.per %}per={{ request.GET.per }}&{% endif %}page={{ page_obj.next_page_number }}">Next »</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">Next »</span></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="col-md-3 mb-4">
+        <div class="border p-4 rounded mb-4">
+          <h3 class="h6 text-uppercase text-black mb-3">Categories</h3>
+          <ul class="list-unstyled categories">
+            <li class="mb-1">
+              <a class="{% if not request.GET.category %}active{% endif %}" href="{{ request.path }}">All</a>
+            </li>
+            {% for category in categories %}
+              <li class="mb-1">
+                <a class="{% if request.GET.category == category.name %}active{% endif %}"
+                   href="?category={{ category.name }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.per %}&per={{ request.GET.per }}{% endif %}">
+                  <span>{{ category.name }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="border p-4 rounded">
+          <h3 class="h6 text-uppercase text-black mb-3">Quick tips</h3>
+          <ul class="small text-muted mb-0">
+            <li>Use search to filter titles instantly (client-side).</li>
+            <li>Sort by price, title, or newest.</li>
+            <li>Adjust items per page for faster scanning.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Keep & update query params for sort/per-page; add client-side title filtering.
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const sortSelect = document.getElementById('sortSelect');
+    const perSelect  = document.getElementById('perPage');
+    const searchBox  = document.getElementById('searchBox');
+    const grid       = document.getElementById('grid');
+
+    function updateParam(key, val) {
+      if (val) params.set(key, val); else params.delete(key);
+      // reset to first page when changing sort/per
+      params.delete('page');
+      window.location.search = params.toString();
+    }
+
+    if (sortSelect) sortSelect.addEventListener('change', e => updateParam('sort', e.target.value));
+    if (perSelect)  perSelect.addEventListener('change', e => updateParam('per', e.target.value));
+
+    // Simple client-side filter by title
+    if (searchBox && grid) {
+      searchBox.addEventListener('input', function() {
+        const q = this.value.trim().toLowerCase();
+        grid.querySelectorAll('[data-title]').forEach(card => {
+          const match = card.getAttribute('data-title').includes(q);
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    }
+  })();
+</script>
+
+{% endblock content %}

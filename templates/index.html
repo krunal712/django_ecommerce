@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  /* Scoped styles (move to main CSS later) */
+  .hero .carousel-item { height: 56vh; min-height: 420px; background-position: center; background-size: cover; }
+  .hero .overlay {
+    position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.15));
+  }
+  .hero .caption { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); color:#fff; }
+  .btn-pill { border-radius: 999px; padding: .6rem 1.25rem; }
+
+  .usp .icon-wrap {
+    width: 54px; height: 54px; border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#f3f4f6; color:#111;
+  }
+  .category-card {
+    position:relative; border-radius: 14px; overflow:hidden; border:1px solid #eee;
+    transition: transform .18s ease, box-shadow .18s ease;
+    background:#fff;
+  }
+  .category-card:hover { transform: translateY(-3px); box-shadow:0 10px 32px rgba(0,0,0,.08); }
+  .category-card img { width:100%; height:240px; object-fit:cover; display:block; }
+  .category-card .label {
+    position:absolute; left:12px; bottom:12px; background:rgba(0,0,0,.65);
+    color:#fff; padding: .35rem .7rem; border-radius: 999px; font-weight:600; font-size:.9rem;
+  }
+
+  .product-card {
+    border: 1px solid #eee; border-radius: 12px; overflow: hidden; background:#fff;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    height:100%; display:flex; flex-direction:column;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow:0 8px 28px rgba(0,0,0,.06); border-color:#e6e6e6; }
+  .product-media { aspect-ratio: 1/1; background:#fafafa; }
+  .product-media img { width:100%; height:100%; object-fit:cover; }
+  .product-body { padding: 14px 14px 16px; }
+  .price { font-weight:700; }
+
+  .promo-band { background: #0d0f12 url('https://images.unsplash.com/photo-1520975922313-2300b6b0c1f5?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat; position:relative; }
+  .promo-band::after { content:""; position:absolute; inset:0; background: rgba(0,0,0,.55); }
+  .promo-band .content { position:relative; z-index:1; color:#fff; }
+
+  .testimonial { background:#fff; border:1px solid #eee; border-radius:12px; padding:18px; height:100%; }
+  .newsletter form .form-control { border-radius: 999px; padding: .7rem 1rem; }
+  .newsletter form .btn { border-radius: 999px; }
+</style>
+
+<!-- HERO: Carousel -->
+<section class="hero position-relative">
+  <div id="homeHero" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-inner">
+
+      <div class="carousel-item active"
+     style="background-image:url('{% static "images/Cup Plates togobox.png" %}');">
+        <div class="overlay"></div>
+        <div class="container caption">
+          <div class="row">
+            <div class="col-lg-6" data-aos="fade-up">
+              <h1 class="display-5 fw-bold mb-3">New Season. New Essentials.</h1>
+              <p class="lead mb-4">Explore curated picks with fast checkout and transparent pricing.</p>
+              <a href="{% url 'cart:product-list' %}" class="btn btn-light btn-pill me-2">Shop Now</a>
+              <a href="#categories" class="btn btn-outline-light btn-pill">Browse Categories</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-item" style="background-image:url('https://images.unsplash.com/photo-1515169067865-5387ec356754?q=80&w=1600&auto=format&fit=crop');">
+        <div class="overlay"></div>
+        <div class="container caption">
+          <div class="row">
+            <div class="col-lg-6" data-aos="fade-up">
+              <h2 class="display-6 fw-bold mb-3">Secure Payments. Trusted Delivery.</h2>
+              <p class="lead mb-4">Pay with Stripe or by Purchase Order—whatever works for your team.</p>
+              <a href="{% url 'cart:product-list' %}?sort=-created" class="btn btn-light btn-pill">New Arrivals</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-item" style="background-image:url('https://images.unsplash.com/photo-1491555103944-7c647fd857e6?q=80&w=1600&auto=format&fit=crop');">
+        <div class="overlay"></div>
+        <div class="container caption">
+          <div class="row">
+            <div class="col-lg-6" data-aos="fade-up">
+              <h2 class="display-6 fw-bold mb-3">Bulk & B2B Friendly</h2>
+              <p class="lead mb-4">Need invoices or POs emailed directly? We’ve got you covered.</p>
+              <a href="{% url 'cart:product-list' %}" class="btn btn-light btn-pill">Start Shopping</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#homeHero" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#homeHero" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+    </button>
+  </div>
+</section>
+
+<!-- USP STRIP -->
+<section class="usp py-4">
+  <div class="container">
+    <div class="row g-3 g-md-4 text-center text-md-start">
+      <div class="col-6 col-md-3 d-flex align-items-center gap-3" data-aos="fade-up">
+        <div class="icon-wrap"><i class="fa fa-truck"></i></div>
+        <div><div class="fw-bold">Fast Shipping</div><div class="text-muted small">2–4 business days</div></div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center gap-3" data-aos="fade-up" data-aos-delay="50">
+        <div class="icon-wrap"><i class="fa fa-shield"></i></div>
+        <div><div class="fw-bold">Secure Checkout</div><div class="text-muted small">Stripe & PO options</div></div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center gap-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="icon-wrap"><i class="fab fa-cc-paypal"></i></div>
+        <div><div class="fw-bold">PayPal / Cards</div><div class="text-muted small">Multiple methods</div></div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center gap-3" data-aos="fade-up" data-aos-delay="150">
+        <div class="icon-wrap"><i class="fa fa-retweet"></i></div>
+        <div><div class="fw-bold">Easy Returns</div><div class="text-muted small">14-day window</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED CATEGORIES -->
+<section id="categories" class="py-5">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between mb-3">
+      <h2 class="h4 mb-0">Shop by Category</h2>
+      <a href="{% url 'cart:product-list' %}" class="btn btn-sm btn-outline-dark">View all</a>
+    </div>
+    <div class="row g-3 g-md-4">
+      {# If you pass featured_categories in context: iterate over it. Else show placeholders. #}
+      {% if featured_categories %}
+        {% for c in featured_categories %}
+        <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up">
+          <a class="category-card d-block" href="{% url 'cart:product-list' %}?category={{ c.name }}">
+            <img src="{{ c.image_url }}" alt="{{ c.name }}">
+            <span class="label">{{ c.name }}</span>
+          </a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <!-- Placeholders (replace or remove when you send real data) -->
+        <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up">
+          <a class="category-card d-block" href="{% url 'cart:product-list' %}?category=Accessories">
+            <img src="https://images.unsplash.com/photo-1560347876-aeef00ee58a1?q=80&w=1200&auto=format&fit=crop" alt="Accessories">
+            <span class="label">Accessories</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up" data-aos-delay="50">
+          <a class="category-card d-block" href="{% url 'cart:product-list' %}?category=Apparel">
+            <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200&auto=format&fit=crop" alt="Apparel">
+            <span class="label">Apparel</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+          <a class="category-card d-block" href="{% url 'cart:product-list' %}?category=Home">
+            <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop" alt="Home">
+            <span class="label">Home</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up" data-aos-delay="150">
+          <a class="category-card d-block" href="{% url 'cart:product-list' %}?category=Tech">
+            <img src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1200&auto=format&fit=crop" alt="Tech">
+            <span class="label">Tech</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between mb-3">
+      <h2 class="h4 mb-0">Featured Products</h2>
+      <a href="{% url 'cart:product-list' %}" class="btn btn-sm btn-outline-dark">Shop all</a>
+    </div>
+
+    <div class="row g-3 g-md-4">
+      {% if featured_products %}
+        {% for product in featured_products %}
+        <div class="col-6 col-lg-3" data-aos="fade-up">
+          <article class="product-card h-100">
+            <a class="product-media d-block" href="{{ product.get_absolute_url }}">
+              <img loading="lazy" src="{{ product.image.url }}" alt="{{ product.title }}">
+            </a>
+            <div class="product-body">
+              <h3 class="h6 mb-1"><a class="text-dark text-decoration-none" href="{{ product.get_absolute_url }}">{{ product.title }}</a></h3>
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="price">$ {{ product.get_price }}</div>
+                <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-dark">View</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+      {% else %}
+        {# Fallback: latest 4 products from your DB page if you like, or keep placeholders #}
+        {% for i in "1234" %}
+        <div class="col-6 col-lg-3" data-aos="fade-up">
+          <article class="product-card h-100">
+            <a class="product-media d-block" href="{% url 'cart:product-list' %}">
+              <img loading="lazy" src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200&auto=format&fit=crop" alt="Product">
+            </a>
+            <div class="product-body">
+              <h3 class="h6 mb-1"><a class="text-dark text-decoration-none" href="{% url 'cart:product-list' %}">Sample Product</a></h3>
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="price">$ 39.00</div>
+                <a href="{% url 'cart:product-list' %}" class="btn btn-sm btn-outline-dark">View</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- PROMO BAND -->
+<section class="promo-band py-5 my-4">
+  <div class="container content" data-aos="fade-up">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <h3 class="mb-2">Free Shipping over $75 & 14-Day Returns</h3>
+        <p class="mb-0 text-white-50">Flexible payment options including Stripe and Purchase Orders. Need an invoice sent to your email? We can do that too.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        <a href="{% url 'cart:product-list' %}" class="btn btn-light btn-pill me-2">Shop Now</a>
+        <a href="#newsletter" class="btn btn-outline-light btn-pill">Get Offers</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS + NEWSLETTER -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h2 class="h5 mb-3">What customers are saying</h2>
+        <div class="row g-3">
+          <div class="col-md-6" data-aos="fade-up">
+            <div class="testimonial">
+              <div class="small text-muted mb-2">Verified Purchase</div>
+              <p class="mb-2">“Checkout was smooth and the PO email feature saved our team time.”</p>
+              <div class="small fw-semibold">— Jordan S.</div>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="50">
+            <div class="testimonial">
+              <div class="small text-muted mb-2">Verified Purchase</div>
+              <p class="mb-2">“Great selection and fast delivery. Will definitely order again.”</p>
+              <div class="small fw-semibold">— Priya K.</div>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="testimonial">
+              <div class="small text-muted mb-2">B2B Customer</div>
+              <p class="mb-2">“We needed invoices and purchase orders routed by email—worked perfectly.”</p>
+              <div class="small fw-semibold">— Miguel R.</div>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="150">
+            <div class="testimonial">
+              <div class="small text-muted mb-2">Verified Purchase</div>
+              <p class="mb-2">“Prices are transparent and support was responsive.”</p>
+              <div class="small fw-semibold">— Alisha B.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="newsletter" class="col-lg-5 newsletter">
+        <div class="border rounded p-4 h-100" data-aos="fade-up">
+          <h2 class="h5">Get product drops & offers</h2>
+          <p class="text-muted small">Join our list to receive updates. No spam—unsubscribe anytime.</p>
+          <form method="post" action="#" class="d-flex gap-2">
+            {% csrf_token %}
+            <input type="email" class="form-control" placeholder="you@example.com" aria-label="Email">
+            <button class="btn btn-dark" type="submit">Subscribe</button>
+          </form>
+          <div class="small text-muted mt-2">By subscribing you agree to our terms & privacy.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
